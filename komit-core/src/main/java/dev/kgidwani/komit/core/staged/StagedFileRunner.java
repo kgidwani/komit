@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -104,9 +105,13 @@ public class StagedFileRunner {
                     .start();
 
             String output = new String(process.getInputStream().readAllBytes());
-            int exitCode = process.waitFor();
+            boolean completed = process.waitFor(5, TimeUnit.MINUTES);
+            if (!completed) {
+                process.destroyForcibly();
+                return new CommandResult(command, -1, "Command timed out after 5 minutes");
+            }
 
-            return new CommandResult(command, exitCode, output);
+            return new CommandResult(command, process.exitValue(), output);
         } catch (Exception e) {
             return new CommandResult(command, -1, e.getMessage());
         }

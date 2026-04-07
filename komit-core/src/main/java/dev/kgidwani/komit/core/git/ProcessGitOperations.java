@@ -5,6 +5,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** {@link GitOperations} implementation that invokes the {@code git} CLI via {@link ProcessBuilder}. */
 public class ProcessGitOperations implements GitOperations {
@@ -74,7 +75,12 @@ public class ProcessGitOperations implements GitOperations {
 
             String stdout = new String(process.getInputStream().readAllBytes());
             String stderr = new String(process.getErrorStream().readAllBytes());
-            int exitCode = process.waitFor();
+            boolean completed = process.waitFor(30, TimeUnit.SECONDS);
+            if (!completed) {
+                process.destroyForcibly();
+                return new GitResult(-1, "", "git command timed out after 30 seconds");
+            }
+            int exitCode = process.exitValue();
 
             return new GitResult(exitCode, stdout, stderr);
         } catch (Exception e) {
