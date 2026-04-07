@@ -91,9 +91,14 @@ public class StagedFileRunner {
     }
 
     private CommandResult executeCommand(String command, List<String> files) {
-        String fullCommand = command + " " + String.join(" ", files);
         try {
-            Process process = new ProcessBuilder("sh", "-c", fullCommand)
+            List<String> args = new ArrayList<>();
+            args.add("sh");
+            args.add("-c");
+            args.add(command + " \"$@\"");
+            args.add("--");
+            args.addAll(files);
+            Process process = new ProcessBuilder(args)
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
