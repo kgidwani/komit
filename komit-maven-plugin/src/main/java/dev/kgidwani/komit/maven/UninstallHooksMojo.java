@@ -3,6 +3,7 @@ package dev.kgidwani.komit.maven;
 import dev.kgidwani.komit.core.git.ProcessGitOperations;
 import dev.kgidwani.komit.core.hooks.HookManager;
 import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 
@@ -20,18 +21,24 @@ public class UninstallHooksMojo extends AbstractMojo {
 
     /** {@inheritDoc} */
     @Override
-    public void execute() {
+    public void execute() throws MojoFailureException {
         Path projectDir = Paths.get(basedir).toAbsolutePath().normalize();
         ProcessGitOperations gitOps = new ProcessGitOperations(projectDir);
         HookManager hookManager = new HookManager(gitOps, projectDir);
 
         var results = hookManager.uninstallAll();
+        boolean anyFailed = false;
         for (var entry : results.entrySet()) {
             if (entry.getValue()) {
                 getLog().info("Removed " + entry.getKey().fileName() + " hook");
             } else {
                 getLog().warn(entry.getKey().fileName() + " hook not found or not managed by Komit");
+                anyFailed = true;
             }
+        }
+
+        if (anyFailed) {
+            throw new MojoFailureException("Some hooks could not be uninstalled");
         }
     }
 }
