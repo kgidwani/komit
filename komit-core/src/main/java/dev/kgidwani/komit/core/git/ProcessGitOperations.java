@@ -1,0 +1,84 @@
+package dev.kgidwani.komit.core.git;
+
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** {@link GitOperations} implementation that invokes the {@code git} CLI via {@link ProcessBuilder}. */
+public class ProcessGitOperations implements GitOperations {
+
+    private final Path workDir;
+
+    /**
+     * @param workDir the working directory for Git commands
+     */
+    public ProcessGitOperations(Path workDir) {
+        this.workDir = workDir;
+    }
+
+    /** Creates an instance using the current directory as the working directory. */
+    public ProcessGitOperations() {
+        this(Paths.get("."));
+    }
+
+    @Override
+    public boolean isGitRepository() {
+        return runGit("rev-parse", "--git-dir").exitCode() == 0;
+    }
+
+    @Override
+    public Path getGitDir() {
+        GitResult result = runGit("rev-parse", "--git-dir");
+        if (result.exitCode() != 0) return null;
+        String gitDir = result.stdout().trim();
+        return workDir.resolve(gitDir).normalize();
+    }
+
+    @Override
+    public List<String> getStagedFiles() {
+        GitResult result = runGit("diff", "--cached", "--name-only", "--diff-filter=ACMR");
+        if (result.exitCode() != 0) return List.of();
+        return result.stdout().lines()
+                .filter(line -> !line.isBlank())
+                .toList();
+    }
+
+    @Override
+    public String getCommitMessage(String ref) {
+        GitResult result = runGit("log", "-1", "--format=%B", ref);
+        if (result.exitCode() != 0) return null;
+        return result.stdout().stripTrailing();
+    }
+
+    @Override
+    public void stageFiles(List<String> files) {
+        if (files.isEmpty()) return;
+        List<String> args = new ArrayList<>();
+        args.add("add");
+        args.addAll(files);
+        runGit(args.toArray(new String[0]));
+    }
+
+    private GitResult runGit(String... args) {
+        try {
+            List<String> command = new ArrayList<>();
+            command.add("git");
+            command.addAll(Arrays.asList(args));
+
+            Process process = new ProcessBuilder(command)
+                    .directory(workDir.toFile())
+                    .redirectErrorStream(false)
+                    .start();
+
+            String stdout = new String(process.getInputStream().readAllBytes());
+            String stderr = new String(process.getErrorStream().readAllBytes());
+            int exitCode = process.waitFor();
+
+            return new GitResult(exitCode, stdout, stderr);
+        } catch (Exception e) {
+            return new GitResult(-1, "", e.getMessage());
+        }
+    }
+}

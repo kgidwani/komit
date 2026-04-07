@@ -1,0 +1,5 @@
+"*.kt":
+  - ktlint --format
+"*.java":
+  - google-java-format --replace
+"*.md": prettier --write
