@@ -13,11 +13,45 @@
     <description>JVM-native toolkit for commit conventions, staged-file linting, and Git hooks</description>
     <url>https://github.com/kgidwani/komit</url>
 
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>kgidwani</id>
+            <name>Kapil Gidwani</name>
+            <email>info@kgidwani.dev</email>
+            <url>https://kgidwani.dev</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/kgidwani/komit.git</connection>
+        <developerConnection>scm:git:ssh://github.com/kgidwani/komit.git</developerConnection>
+        <url>https://github.com/kgidwani/komit</url>
+    </scm>
+
+    <distributionManagement>
+        <snapshotRepository>
+            <id>ossrh</id>
+            <url>https://s01.oss.sonatype.org/content/repositories/snapshots</url>
+        </snapshotRepository>
+        <repository>
+            <id>ossrh</id>
+            <url>https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/</url>
+        </repository>
+    </distributionManagement>
+
     <modules>
+        <module>komit-bom</module>
         <module>komit-core</module>
         <module>komit-cli</module>
         <module>komit-maven-plugin</module>
-        <module>komit-bom</module>
     </modules>
 
     <properties>
@@ -25,15 +59,15 @@
         <maven.compiler.release>17</maven.compiler.release>
 
         <!-- Dependency versions -->
-        <snakeyaml-engine.version>2.8</snakeyaml-engine.version>
-        <picocli.version>4.7.6</picocli.version>
+        <snakeyaml-engine.version>3.0.1</snakeyaml-engine.version>
+        <picocli.version>4.7.7</picocli.version>
         <maven-plugin-api.version>3.9.9</maven-plugin-api.version>
         <maven-plugin-annotations.version>3.15.2</maven-plugin-annotations.version>
 
         <!-- Test dependency versions -->
         <junit-jupiter.version>5.11.3</junit-jupiter.version>
         <assertj.version>3.26.3</assertj.version>
-        <mockito.version>5.17.0</mockito.version>
+        <mockito.version>5.23.0</mockito.version>
         <byte-buddy.version>1.15.11</byte-buddy.version>
 
         <!-- Plugin versions -->
