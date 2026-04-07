@@ -44,7 +44,7 @@ public class HookManager {
         try {
             Files.createDirectories(hooksDir);
         } catch (IOException e) {
-            return HookInstallResult.NOT_A_GIT_REPO;
+            return new HookInstallResult.Failed("Could not create hooks directory: " + e.getMessage());
         }
 
         Path hookFile = hooksDir.resolve(hookType.fileName());
@@ -67,7 +67,7 @@ public class HookManager {
             makeExecutable(hookFile);
             return HookInstallResult.INSTALLED;
         } catch (IOException e) {
-            return HookInstallResult.NOT_A_GIT_REPO;
+            return new HookInstallResult.Failed("Could not write hook file: " + e.getMessage());
         }
     }
 

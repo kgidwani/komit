@@ -6,7 +6,8 @@ package dev.kgidwani.komit.core.hooks;
  */
 public sealed interface HookInstallResult
         permits HookInstallResult.Installed, HookInstallResult.Updated,
-                HookInstallResult.ExistingHook, HookInstallResult.NotAGitRepo {
+                HookInstallResult.ExistingHook, HookInstallResult.NotAGitRepo,
+                HookInstallResult.Failed {
 
     record Installed() implements HookInstallResult {
     }
@@ -18,6 +19,9 @@ public sealed interface HookInstallResult
     }
 
     record NotAGitRepo() implements HookInstallResult {
+    }
+
+    record Failed(String reason) implements HookInstallResult {
     }
 
     HookInstallResult INSTALLED = new Installed();
