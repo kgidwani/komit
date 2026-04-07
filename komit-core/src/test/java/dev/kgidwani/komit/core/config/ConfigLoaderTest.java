@@ -1,5 +1,6 @@
 package dev.kgidwani.komit.core.config;
 
+import dev.kgidwani.komit.core.KomitConfigException;
 import dev.kgidwani.komit.core.config.presets.ConventionalPreset;
 import dev.kgidwani.komit.core.rules.Applicability;
 import dev.kgidwani.komit.core.rules.RuleSeverity;
@@ -10,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ConfigLoaderTest {
 
@@ -72,5 +74,18 @@ class ConfigLoaderTest {
         Files.writeString(tempDir.resolve(".komit.yml"), "extends:\n  - conventional\nrules:\n  header-max-length: [2, \"always\", 200]\n");
         var config = new ConfigLoader(tempDir).load();
         assertThat(config.rules().get("header-max-length").value()).isEqualTo(200);
+    }
+
+    @Test void malformedYamlThrowsKomitConfigException() throws Exception {
+        Files.writeString(tempDir.resolve(".komit.yml"), "extends: [\n  invalid yaml {{{");
+        assertThatThrownBy(() -> new ConfigLoader(tempDir).load())
+                .isInstanceOf(KomitConfigException.class);
+    }
+
+    @Test void nonMappingYamlThrowsKomitConfigException() throws Exception {
+        Files.writeString(tempDir.resolve(".komit.yml"), "- just\n- a\n- list\n");
+        assertThatThrownBy(() -> new ConfigLoader(tempDir).load())
+                .isInstanceOf(KomitConfigException.class)
+                .hasMessageContaining("Expected a YAML mapping");
     }
 }

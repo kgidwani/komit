@@ -1,16 +1,21 @@
 package dev.kgidwani.komit.maven;
 
 import org.apache.maven.plugin.AbstractMojo;
+import org.apache.maven.plugin.MojoFailureException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MojoTest {
 
@@ -134,5 +139,86 @@ class MojoTest {
         Field fromField = ValidateMojo.class.getDeclaredField("from");
         fromField.setAccessible(true);
         assertThat(fromField.get(mojo)).isNull();
+    }
+
+    // --- CheckMojo execute() tests ---
+
+    @Test
+    @DisplayName("CheckMojo execute succeeds with valid conventional commit")
+    void checkMojoExecuteSucceedsWithValidMessage(@TempDir Path tempDir) throws Exception {
+        CheckMojo mojo = new CheckMojo();
+        setField(mojo, "message", "feat: add new feature");
+        setField(mojo, "basedir", tempDir.toString());
+
+        mojo.execute(); // should not throw
+    }
+
+    @Test
+    @DisplayName("CheckMojo execute throws MojoFailureException for invalid message")
+    void checkMojoExecuteThrowsForInvalidMessage(@TempDir Path tempDir) {
+        CheckMojo mojo = new CheckMojo();
+        setField(mojo, "message", "bad message without type");
+        setField(mojo, "basedir", tempDir.toString());
+
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class);
+    }
+
+    // --- ValidateMojo execute() tests ---
+
+    @Test
+    @DisplayName("ValidateMojo execute succeeds with valid HEAD commit")
+    void validateMojoExecuteSucceedsWithValidHeadCommit(@TempDir Path tempDir) throws Exception {
+        // Init a git repo and make a valid conventional commit
+        initGitRepoWithCommit(tempDir, "fix: resolve bug");
+
+        ValidateMojo mojo = new ValidateMojo();
+        setField(mojo, "basedir", tempDir.toString());
+        setField(mojo, "to", "HEAD");
+
+        mojo.execute(); // should not throw
+    }
+
+    @Test
+    @DisplayName("ValidateMojo execute throws for invalid HEAD commit")
+    void validateMojoExecuteThrowsForInvalidHeadCommit(@TempDir Path tempDir) throws Exception {
+        initGitRepoWithCommit(tempDir, "bad commit message");
+
+        ValidateMojo mojo = new ValidateMojo();
+        setField(mojo, "basedir", tempDir.toString());
+        setField(mojo, "to", "HEAD");
+
+        assertThatThrownBy(mojo::execute)
+                .isInstanceOf(MojoFailureException.class);
+    }
+
+    private static void setField(Object target, String fieldName, Object value) {
+        try {
+            Field field = target.getClass().getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to set field " + fieldName, e);
+        }
+    }
+
+    private static void initGitRepoWithCommit(Path dir, String commitMessage) throws Exception {
+        run(dir, "git", "init");
+        run(dir, "git", "config", "user.email", "test@test.com");
+        run(dir, "git", "config", "user.name", "Test");
+        Files.writeString(dir.resolve("README.md"), "test");
+        run(dir, "git", "add", ".");
+        run(dir, "git", "commit", "-m", commitMessage);
+    }
+
+    private static void run(Path dir, String... cmd) throws Exception {
+        int exit = new ProcessBuilder(cmd)
+                .directory(dir.toFile())
+                .redirectErrorStream(true)
+                .start()
+                .waitFor();
+        if (exit != 0) {
+            throw new RuntimeException("Command failed: " + String.join(" ", cmd));
+        }
     }
 }
