@@ -8,6 +8,8 @@ import dev.kgidwani.komit.core.rules.RuleConfig;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 
+import dev.kgidwani.komit.core.KomitConfigException;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -121,9 +123,12 @@ public class ConfigLoader {
             if (parsed instanceof Map<?, ?> map) {
                 return (Map<String, Object>) map;
             }
-            return Map.of();
+            throw new KomitConfigException("Expected a YAML mapping in '%s', got: %s".formatted(
+                    path, parsed == null ? "null" : parsed.getClass().getSimpleName()));
+        } catch (KomitConfigException e) {
+            throw e;
         } catch (Exception e) {
-            return Map.of();
+            throw new KomitConfigException("Failed to parse config file '%s': %s".formatted(path, e.getMessage()), e);
         }
     }
 }

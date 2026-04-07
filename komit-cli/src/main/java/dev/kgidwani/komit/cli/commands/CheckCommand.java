@@ -55,7 +55,7 @@ public class CheckCommand implements Callable<Integer> {
             try {
                 return Files.readString(path).stripTrailing();
             } catch (Exception e) {
-                return input;
+                throw new RuntimeException("Failed to read commit message file '%s': %s".formatted(path, e.getMessage()), e);
             }
         }
         return input;

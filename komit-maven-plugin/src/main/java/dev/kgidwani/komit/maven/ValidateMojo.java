@@ -70,20 +70,25 @@ public class ValidateMojo extends AbstractMojo {
         }
     }
 
-    private List<String> getCommitMessages(Path projectDir, String range) {
+    private List<String> getCommitMessages(Path projectDir, String range) throws MojoFailureException {
         try {
             Process process = new ProcessBuilder("git", "log", range, "--format=%B---KOMIT_SEPARATOR---")
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
             String output = new String(process.getInputStream().readAllBytes());
-            process.waitFor();
+            int exitCode = process.waitFor();
+            if (exitCode != 0) {
+                throw new MojoFailureException("Failed to read git log for range '%s': %s".formatted(range, output.trim()));
+            }
             return Arrays.stream(output.split("---KOMIT_SEPARATOR---"))
                     .map(String::trim)
                     .filter(s -> !s.isBlank())
                     .toList();
+        } catch (MojoFailureException e) {
+            throw e;
         } catch (Exception e) {
-            return List.of();
+            throw new MojoFailureException("Failed to execute git log: " + e.getMessage(), e);
         }
     }
 }
