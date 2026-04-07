@@ -38,7 +38,12 @@ public class KomitCli implements Runnable {
 
     /** Parses arguments, executes the appropriate subcommand, and exits with its return code. */
     public static void main(String[] args) {
-        int exitCode = new CommandLine(new KomitCli()).execute(args);
+        CommandLine cmd = new CommandLine(new KomitCli());
+        cmd.setExecutionExceptionHandler((ex, commandLine, parseResult) -> {
+            commandLine.getErr().println("\u2716 " + ex.getMessage());
+            return 1;
+        });
+        int exitCode = cmd.execute(args);
         System.exit(exitCode);
     }
 }
