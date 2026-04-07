@@ -33,6 +33,7 @@ public class RunStagedCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         var projectDir = Paths.get(".").toAbsolutePath().normalize();
         var komit = new Komit(projectDir);
         var config = komit.loadConfig();
@@ -49,8 +50,9 @@ public class RunStagedCommand implements Callable<Integer> {
         boolean hasFailures = runner.hasFailures(results);
 
         var formatter = new StagedReportFormatter(!noColor);
-        out.print(formatter.format(results, hasFailures));
-        out.flush();
+        var target = hasFailures ? err : out;
+        target.print(formatter.format(results, hasFailures));
+        target.flush();
 
         return hasFailures ? 1 : 0;
     }

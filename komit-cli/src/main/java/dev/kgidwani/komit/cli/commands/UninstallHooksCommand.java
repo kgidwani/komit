@@ -26,6 +26,7 @@ public class UninstallHooksCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         var projectDir = Paths.get(".").toAbsolutePath().normalize();
         var gitOps = new ProcessGitOperations(projectDir);
         var hookManager = new HookManager(gitOps, projectDir);
@@ -35,10 +36,11 @@ public class UninstallHooksCommand implements Callable<Integer> {
             if (entry.getValue()) {
                 out.println("\u2713 Removed " + entry.getKey().fileName() + " hook");
             } else {
-                out.println("\u26A0 " + entry.getKey().fileName() + " hook not found or not managed by Komit");
+                err.println("\u26A0 " + entry.getKey().fileName() + " hook not found or not managed by Komit");
             }
         }
         out.flush();
+        err.flush();
         return 0;
     }
 }

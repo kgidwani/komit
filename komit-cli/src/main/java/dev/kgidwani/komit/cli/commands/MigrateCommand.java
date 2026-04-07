@@ -34,19 +34,20 @@ public class MigrateCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         var projectDir = Paths.get(".").toAbsolutePath().normalize();
         var komitFile = projectDir.resolve(".komit.yml");
 
         if (Files.exists(komitFile)) {
-            out.println("\u26A0 .komit.yml already exists. Remove it first to migrate.");
-            out.flush();
+            err.println("\u26A0 .komit.yml already exists. Remove it first to migrate.");
+            err.flush();
             return 1;
         }
 
         String source = from != null ? from : detectSource(projectDir);
         if (source == null) {
-            out.println("\u2716 No commitlint or lint-staged config found to migrate from.");
-            out.flush();
+            err.println("\u2716 No commitlint or lint-staged config found to migrate from.");
+            err.flush();
             return 1;
         }
 
@@ -59,8 +60,8 @@ public class MigrateCommand implements Callable<Integer> {
             out.flush();
             return 0;
         } catch (Exception e) {
-            out.println("\u2716 Error: " + e.getMessage());
-            out.flush();
+            err.println("\u2716 Error: " + e.getMessage());
+            err.flush();
             return 1;
         }
     }

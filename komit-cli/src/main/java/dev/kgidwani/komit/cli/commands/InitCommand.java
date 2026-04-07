@@ -36,12 +36,13 @@ public class InitCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         var projectDir = Paths.get(".").toAbsolutePath().normalize();
         var configFile = projectDir.resolve(".komit.yml");
 
         if (Files.exists(configFile)) {
-            out.println("\u26A0 .komit.yml already exists");
-            out.flush();
+            err.println("\u26A0 .komit.yml already exists");
+            err.flush();
             return 1;
         }
 
@@ -62,17 +63,18 @@ public class InitCommand implements Callable<Integer> {
                     } else if (result instanceof HookInstallResult.Updated) {
                         out.println("\u2713 Updated " + name + " hook");
                     } else if (result instanceof HookInstallResult.ExistingHook) {
-                        out.println("\u26A0 Skipped " + name);
+                        err.println("\u26A0 Skipped " + name);
                     } else if (result instanceof HookInstallResult.NotAGitRepo) {
-                        out.println("\u26A0 Not a git repository \u2014 hooks not installed");
+                        err.println("\u26A0 Not a git repository \u2014 hooks not installed");
                     }
                 }
             }
             out.flush();
+            err.flush();
             return 0;
         } catch (Exception e) {
-            out.println("\u2716 Error: " + e.getMessage());
-            out.flush();
+            err.println("\u2716 Error: " + e.getMessage());
+            err.flush();
             return 1;
         }
     }

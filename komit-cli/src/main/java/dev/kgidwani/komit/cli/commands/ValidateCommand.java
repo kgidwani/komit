@@ -42,6 +42,7 @@ public class ValidateCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         Path projectDir = Paths.get(".").toAbsolutePath().normalize();
         Komit komit = new Komit(projectDir);
         ProcessGitOperations gitOps = new ProcessGitOperations(projectDir);
@@ -65,10 +66,12 @@ public class ValidateCommand implements Callable<Integer> {
 
         for (String message : messages) {
             var report = komit.validate(message);
-            out.print(formatter.format(report));
+            var target = report.isValid() ? out : err;
+            target.print(formatter.format(report));
             if (!report.isValid()) hasErrors = true;
         }
         out.flush();
+        err.flush();
 
         return hasErrors ? 1 : 0;
     }

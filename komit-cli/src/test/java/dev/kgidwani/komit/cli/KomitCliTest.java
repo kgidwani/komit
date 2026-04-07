@@ -57,7 +57,7 @@ class KomitCliTest {
         var result = execute("check", "bad message without type");
 
         assertThat(result.exitCode()).isEqualTo(1);
-        assertThat(result.stdout()).contains("Failed to parse");
+        assertThat(result.stderr()).contains("Failed to parse");
     }
 
     @Test

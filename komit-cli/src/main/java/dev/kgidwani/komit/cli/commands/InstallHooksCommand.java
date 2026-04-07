@@ -27,6 +27,7 @@ public class InstallHooksCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         var out = spec.commandLine().getOut();
+        var err = spec.commandLine().getErr();
         var projectDir = Paths.get(".").toAbsolutePath().normalize();
         var gitOps = new ProcessGitOperations(projectDir);
         var hookManager = new HookManager(gitOps, projectDir);
@@ -40,14 +41,15 @@ public class InstallHooksCommand implements Callable<Integer> {
             } else if (result instanceof HookInstallResult.Updated) {
                 out.println("\u2713 Updated " + name + " hook");
             } else if (result instanceof HookInstallResult.ExistingHook) {
-                out.println("\u26A0 Skipped " + name + " \u2014 existing non-Komit hook found");
+                err.println("\u26A0 Skipped " + name + " \u2014 existing non-Komit hook found");
             } else if (result instanceof HookInstallResult.NotAGitRepo) {
-                out.println("\u2716 Not a git repository");
-                out.flush();
+                err.println("\u2716 Not a git repository");
+                err.flush();
                 return 1;
             }
         }
         out.flush();
+        err.flush();
         return 0;
     }
 }

@@ -43,8 +43,9 @@ public class CheckCommand implements Callable<Integer> {
         var report = komit.validate(message);
         var formatter = new ReportFormatter(!noColor);
 
-        spec.commandLine().getOut().print(formatter.format(report));
-        spec.commandLine().getOut().flush();
+        var target = report.isValid() ? spec.commandLine().getOut() : spec.commandLine().getErr();
+        target.print(formatter.format(report));
+        target.flush();
 
         return report.isValid() ? 0 : 1;
     }
