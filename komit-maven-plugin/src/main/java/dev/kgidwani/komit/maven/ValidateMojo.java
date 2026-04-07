@@ -88,6 +88,9 @@ public class ValidateMojo extends AbstractMojo {
                     .toList();
         } catch (MojoFailureException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new MojoFailureException("Git log execution was interrupted: " + e.getMessage(), e);
         } catch (Exception e) {
             throw new MojoFailureException("Failed to execute git log: " + e.getMessage(), e);
         } finally {

@@ -113,6 +113,9 @@ public class StagedFileRunner {
             }
 
             return new CommandResult(command, process.exitValue(), output);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new CommandResult(command, -1, "Command was interrupted");
         } catch (Exception e) {
             return new CommandResult(command, -1, e.getMessage());
         } finally {

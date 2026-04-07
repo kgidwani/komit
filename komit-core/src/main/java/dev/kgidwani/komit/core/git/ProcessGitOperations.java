@@ -84,6 +84,9 @@ public class ProcessGitOperations implements GitOperations {
             int exitCode = process.exitValue();
 
             return new GitResult(exitCode, stdout, stderr);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new GitResult(-1, "", "git command was interrupted");
         } catch (Exception e) {
             return new GitResult(-1, "", e.getMessage());
         } finally {
