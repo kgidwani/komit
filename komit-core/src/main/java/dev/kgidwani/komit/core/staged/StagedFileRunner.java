@@ -92,6 +92,7 @@ public class StagedFileRunner {
     }
 
     private CommandResult executeCommand(String command, List<String> files) {
+        Process process = null;
         try {
             List<String> args = new ArrayList<>();
             args.add("sh");
@@ -99,7 +100,7 @@ public class StagedFileRunner {
             args.add(command + " \"$@\"");
             args.add("--");
             args.addAll(files);
-            Process process = new ProcessBuilder(args)
+            process = new ProcessBuilder(args)
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
@@ -114,6 +115,8 @@ public class StagedFileRunner {
             return new CommandResult(command, process.exitValue(), output);
         } catch (Exception e) {
             return new CommandResult(command, -1, e.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 

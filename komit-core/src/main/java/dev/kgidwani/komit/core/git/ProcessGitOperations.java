@@ -63,12 +63,13 @@ public class ProcessGitOperations implements GitOperations {
     }
 
     private GitResult runGit(String... args) {
+        Process process = null;
         try {
             List<String> command = new ArrayList<>();
             command.add("git");
             command.addAll(Arrays.asList(args));
 
-            Process process = new ProcessBuilder(command)
+            process = new ProcessBuilder(command)
                     .directory(workDir.toFile())
                     .redirectErrorStream(false)
                     .start();
@@ -85,6 +86,8 @@ public class ProcessGitOperations implements GitOperations {
             return new GitResult(exitCode, stdout, stderr);
         } catch (Exception e) {
             return new GitResult(-1, "", e.getMessage());
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 }

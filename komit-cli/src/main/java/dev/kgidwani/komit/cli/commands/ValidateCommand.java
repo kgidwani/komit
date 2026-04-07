@@ -74,8 +74,9 @@ public class ValidateCommand implements Callable<Integer> {
     }
 
     private List<String> getCommitMessages(Path projectDir, String range) {
+        Process process = null;
         try {
-            Process process = new ProcessBuilder("git", "log", range, "--format=%B---KOMIT_SEPARATOR---")
+            process = new ProcessBuilder("git", "log", range, "--format=%B---KOMIT_SEPARATOR---")
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
@@ -87,6 +88,8 @@ public class ValidateCommand implements Callable<Integer> {
                     .toList();
         } catch (Exception e) {
             return List.of();
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 }

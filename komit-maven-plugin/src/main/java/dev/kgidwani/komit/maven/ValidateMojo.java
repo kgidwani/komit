@@ -71,8 +71,9 @@ public class ValidateMojo extends AbstractMojo {
     }
 
     private List<String> getCommitMessages(Path projectDir, String range) throws MojoFailureException {
+        Process process = null;
         try {
-            Process process = new ProcessBuilder("git", "log", range, "--format=%B---KOMIT_SEPARATOR---")
+            process = new ProcessBuilder("git", "log", range, "--format=%B---KOMIT_SEPARATOR---")
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
@@ -89,6 +90,8 @@ public class ValidateMojo extends AbstractMojo {
             throw e;
         } catch (Exception e) {
             throw new MojoFailureException("Failed to execute git log: " + e.getMessage(), e);
+        } finally {
+            if (process != null) process.destroy();
         }
     }
 }
