@@ -79,7 +79,7 @@ public class ValidateCommand implements Callable<Integer> {
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
-            String output = new String(process.getInputStream().readAllBytes());
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             process.waitFor();
             return Arrays.stream(output.split("---KOMIT_SEPARATOR---"))
                     .map(String::trim)

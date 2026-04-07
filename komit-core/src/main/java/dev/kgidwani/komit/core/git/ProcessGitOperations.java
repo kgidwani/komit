@@ -73,8 +73,8 @@ public class ProcessGitOperations implements GitOperations {
                     .redirectErrorStream(false)
                     .start();
 
-            String stdout = new String(process.getInputStream().readAllBytes());
-            String stderr = new String(process.getErrorStream().readAllBytes());
+            String stdout = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            String stderr = new String(process.getErrorStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             boolean completed = process.waitFor(30, TimeUnit.SECONDS);
             if (!completed) {
                 process.destroyForcibly();

@@ -104,7 +104,7 @@ public class StagedFileRunner {
                     .redirectErrorStream(true)
                     .start();
 
-            String output = new String(process.getInputStream().readAllBytes());
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             boolean completed = process.waitFor(5, TimeUnit.MINUTES);
             if (!completed) {
                 process.destroyForcibly();

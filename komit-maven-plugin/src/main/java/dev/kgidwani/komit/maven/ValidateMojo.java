@@ -76,7 +76,7 @@ public class ValidateMojo extends AbstractMojo {
                     .directory(projectDir.toFile())
                     .redirectErrorStream(true)
                     .start();
-            String output = new String(process.getInputStream().readAllBytes());
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             int exitCode = process.waitFor();
             if (exitCode != 0) {
                 throw new MojoFailureException("Failed to read git log for range '%s': %s".formatted(range, output.trim()));
