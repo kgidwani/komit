@@ -92,7 +92,7 @@ class CliEndToEndIT {
             int exitCode = cmd.execute("check", "bad message");
 
             assertThat(exitCode).isEqualTo(1);
-            String output = stdout.toString();
+            String output = stderr.toString();
             assertThat(output).containsIgnoringCase("failed to parse");
         }
 
@@ -102,7 +102,7 @@ class CliEndToEndIT {
             int exitCode = cmd.execute("check", "foo: invalid type");
 
             assertThat(exitCode).isEqualTo(1);
-            String output = stdout.toString();
+            String output = stderr.toString();
             assertThat(output).contains("type-enum");
         }
 
