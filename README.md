@@ -32,7 +32,7 @@ Add the plugin inside the `<build><plugins>` section of your `pom.xml`:
             <plugin>
                 <groupId>dev.kgidwani</groupId>
                 <artifactId>komit-maven-plugin</artifactId>
-                <version>0.1.0</version>
+                <version>0.1.1</version>
                 <executions>
                     <execution>
                         <goals>
@@ -244,7 +244,7 @@ Most users only need the Maven plugin above. If you want to call Komit's API pro
             <dependency>
                 <groupId>dev.kgidwani</groupId>
                 <artifactId>komit-bom</artifactId>
-                <version>0.1.0</version>
+                <version>0.1.1</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
