@@ -4,7 +4,6 @@ import dev.kgidwani.komit.core.git.ProcessGitOperations;
 import dev.kgidwani.komit.core.hooks.HookInstallResult;
 import dev.kgidwani.komit.core.hooks.HookManager;
 import org.apache.maven.plugin.AbstractMojo;
-import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 
@@ -26,7 +25,7 @@ public class InstallHooksMojo extends AbstractMojo {
 
     /** {@inheritDoc} */
     @Override
-    public void execute() throws MojoFailureException {
+    public void execute() {
         if (skip) {
             getLog().info("Komit is skipped (komit.skip=true).");
             return;
@@ -46,7 +45,10 @@ public class InstallHooksMojo extends AbstractMojo {
             } else if (result instanceof HookInstallResult.ExistingHook) {
                 getLog().warn("Skipped " + name + " — existing non-Komit hook found");
             } else if (result instanceof HookInstallResult.NotAGitRepo) {
-                throw new MojoFailureException("Not a git repository");
+                // Not a hard failure: builds run outside a Git working tree
+                // (e.g. Docker images, CI tarballs) legitimately have no .git.
+                getLog().warn("Not a git repository — skipping hook installation");
+                return;
             }
         }
     }

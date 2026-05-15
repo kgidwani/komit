@@ -204,6 +204,17 @@ class MojoTest {
                 .isInstanceOf(MojoFailureException.class);
     }
 
+    // --- InstallHooksMojo execute() tests ---
+
+    @Test
+    @DisplayName("InstallHooksMojo execute does not fail when not a git repository")
+    void installHooksMojoExecuteDoesNotFailOutsideGitRepo(@TempDir Path tempDir) {
+        InstallHooksMojo mojo = new InstallHooksMojo();
+        setField(mojo, "basedir", tempDir.toString());
+
+        mojo.execute(); // no .git present, must not throw
+    }
+
     // --- skip tests ---
 
     @Test
