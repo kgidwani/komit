@@ -24,9 +24,17 @@ public class CheckMojo extends AbstractMojo {
     @Parameter(property = "basedir", defaultValue = "${project.basedir}", readonly = true)
     private String basedir;
 
+    /** When {@code true}, skips this goal entirely. Set via {@code -Dkomit.skip=true}. */
+    @Parameter(property = "komit.skip", defaultValue = "false")
+    private boolean skip;
+
     /** {@inheritDoc} */
     @Override
     public void execute() throws MojoFailureException {
+        if (skip) {
+            getLog().info("Komit is skipped (komit.skip=true).");
+            return;
+        }
         Path projectDir = Paths.get(basedir).toAbsolutePath().normalize();
         Komit komit = new Komit(projectDir);
 

@@ -57,6 +57,13 @@ mvn komit:uninstall-hooks                        # Remove git hooks
 mvn komit:run-staged                             # Run linters on staged files
 ```
 
+Any goal can be skipped by passing `-Dkomit.skip=true` (useful for CI or local
+overrides):
+
+```bash
+mvn verify -Dkomit.skip=true                    # Skip all Komit goals
+```
+
 ### Staged-file Linting (`run-staged`)
 
 Komit can run linters/formatters only on staged files — the JVM equivalent of [lint-staged](https://github.com/okonet/lint-staged).

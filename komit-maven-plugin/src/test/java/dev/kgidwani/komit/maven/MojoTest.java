@@ -103,6 +103,18 @@ class MojoTest {
         assertThat(basedirField.getType()).isEqualTo(String.class);
     }
 
+    @ParameterizedTest(name = "{1}")
+    @MethodSource("mojoClasses")
+    @DisplayName("Mojo has skip field defaulting to false")
+    void mojoHasSkipField(Class<?> mojoClass, String goalName) throws Exception {
+        Field skipField = mojoClass.getDeclaredField("skip");
+        assertThat(skipField.getType()).isEqualTo(boolean.class);
+
+        Object mojo = mojoClass.getDeclaredConstructor().newInstance();
+        skipField.setAccessible(true);
+        assertThat(skipField.getBoolean(mojo)).isFalse();
+    }
+
     @Test
     @DisplayName("ValidateMojo has from and to parameters")
     void validateMojoHasFromAndToParameters() throws Exception {
@@ -190,6 +202,32 @@ class MojoTest {
 
         assertThatThrownBy(mojo::execute)
                 .isInstanceOf(MojoFailureException.class);
+    }
+
+    // --- skip tests ---
+
+    @Test
+    @DisplayName("CheckMojo execute skips validation when skip=true")
+    void checkMojoExecuteSkipsWhenSkipTrue(@TempDir Path tempDir) throws Exception {
+        CheckMojo mojo = new CheckMojo();
+        setField(mojo, "message", "bad message without type");
+        setField(mojo, "basedir", tempDir.toString());
+        setField(mojo, "skip", true);
+
+        mojo.execute(); // invalid message, but skip=true so it must not throw
+    }
+
+    @Test
+    @DisplayName("ValidateMojo execute skips validation when skip=true")
+    void validateMojoExecuteSkipsWhenSkipTrue(@TempDir Path tempDir) throws Exception {
+        initGitRepoWithCommit(tempDir, "bad commit message");
+
+        ValidateMojo mojo = new ValidateMojo();
+        setField(mojo, "basedir", tempDir.toString());
+        setField(mojo, "to", "HEAD");
+        setField(mojo, "skip", true);
+
+        mojo.execute(); // invalid commit, but skip=true so it must not throw
     }
 
     private static void setField(Object target, String fieldName, Object value) {
