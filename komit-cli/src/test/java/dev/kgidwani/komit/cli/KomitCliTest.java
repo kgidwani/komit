@@ -26,11 +26,16 @@ class KomitCliTest {
 
     @Test
     @DisplayName("version flag should show version and return 0")
-    void versionFlagShouldShowVersionAndReturn0() {
+    void versionFlagShouldShowVersionAndReturn0() throws Exception {
         var result = execute("--version");
 
+        // Derive the expected version from the build-filtered resource so this
+        // test does not need updating on every release.
+        String expected = new VersionProvider().getVersion()[0];
+        assertThat(expected).startsWith("komit ").doesNotContain("project.version");
+
         assertThat(result.exitCode()).isEqualTo(0);
-        assertThat(result.stdout()).contains("komit 0.1.0");
+        assertThat(result.stdout()).contains(expected);
     }
 
     @Test
